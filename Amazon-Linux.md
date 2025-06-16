@@ -122,7 +122,62 @@ In a separete shell you can check the app is running with:
 curl 127.0.0.1:8080
 ```
 
-This will return the HTML of the home page to your terminal.
+This will return the HTML of the home page to your terminal, with "Ctrl + C" you can stop the WSGI server.
+
+
+### Create a systemd service file.
+
+```
+vi /etc/systemd/system/nowlearning.service
+```
+
+Use this service template:
+
+```
+[Unit]
+Description=Now Learning Management System
+After=network.target
+
+[Service]
+PrivateTmp=true
+Type=simple
+PIDFile=/var/run/openvpn/%i.pid
+ExecStart=/opt/sunshine/venv/bin/python /opt/sunshine/run.py
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Reload systemd with
+
+```
+systemctl daemon-reload
+systemctl enable --now nowlearning
+systemctl status nowlearning
+● nowlearning.service - Now Learning Management System
+     Loaded: loaded (/etc/systemd/system/nowlearning.service; enabled; preset: disabled)
+     Active: active (running) since Mon 2025-06-16 02:49:08 UTC; 8s ago
+   Main PID: 37730 (python)
+      Tasks: 5 (limit: 1111)
+     Memory: 58.9M
+        CPU: 709ms
+     CGroup: /system.slice/nowlearning.service
+             └─37730 /opt/sunshine/venv/bin/python /opt/sunshine/run.py
+
+Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal systemd[1]: Started nowlearning.service - Now Learning Management System.
+Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - WARNING - now_lms.config:144 : Utilizando configuración predeterminada.
+Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - INFO - now_lms.config:145 : La configuración predeterminada no se recomienda para uso en entornos reales.
+Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - WARNING - now_lms.config:161 : Se detecto URL de conexion vía variable de entorno.
+Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - CRITICAL - now_lms.config:162 : URL de conexión a la base de datos sobre escrita por variable de entorno.
+Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - INFO - now_lms.config:213 : Utilizando el motor de base de datos PostgreSQL.
+```
+
+Init the WSGI service with:
+
+```
+systemctl enable --now nowlearning
+```
+
 
 ## Install and Setup a Reverse Proxy:
 
