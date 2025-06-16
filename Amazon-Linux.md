@@ -127,6 +127,9 @@ This will return the HTML of the home page to your terminal, with "Ctrl + C" you
 
 ### Create a systemd service file.
 
+Most of the docs online will recomend using Supervisor or another process manager to auto star your WSGI server but
+with current linux distributions is easy to setup a autostart scritp with systemd.
+
 ```
 vi /etc/systemd/system/nowlearning.service
 ```
@@ -171,19 +174,3 @@ Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:
 Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - CRITICAL - now_lms.config:162 : URL de conexión a la base de datos sobre escrita por variable de entorno.
 Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - INFO - now_lms.config:213 : Utilizando el motor de base de datos PostgreSQL.
 ```
-
-Init the WSGI service with:
-
-```
-systemctl enable --now nowlearning
-```
-
-
-## Install and Setup a Reverse Proxy:
-
-```
-sudo dnf install -y nginx
-sudo systemctl enable --now nginx
-```
-
-Edit 
