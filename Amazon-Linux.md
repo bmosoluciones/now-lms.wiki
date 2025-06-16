@@ -17,6 +17,9 @@ cd now_lms/static/
 npm install
 cd /opt/sunshine
 ```
+
+## Setup a Postgresql Server
+
 ## Create a run scritp:
 
 ```
