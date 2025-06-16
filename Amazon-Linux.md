@@ -105,7 +105,7 @@ from now_lms import lms_app, init_app
 lms_app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1"
 lms_app.config["SECRET_KEY"] = "asldakljdklandcksnckjsancvklnvncklasldnkljñndcASDFGHJK451561"
 with lms_app.app_context():
-    serve(app=lms_app,
+    serve(app=lms_app, port=8080)
 ```
 
 ## Install and Setup a Reverse Proxy:
