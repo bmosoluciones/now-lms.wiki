@@ -1,5 +1,7 @@
 # Install Now LMS in a Amazon Linux VPS on AWS
 
+You can install NOW Learning Management System following this steps:
+
 ## Install NOW LMS in a Virtual Enviroment
 
 ```
@@ -20,6 +22,7 @@ cd /opt/sunshine
 
 ## Setup a Postgresql Server
 
+In this guide we will use postgresql as database, you can use mysql also.
 
 ### Install, initialice and enable the Postgresql service.
 ```
@@ -63,7 +66,13 @@ Restart the database service
 postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1
 ```
 
-## Setup the NOW - LMS Database
+### Setup the NOW - LMS Database
+
+You can initialice your system database with this command:
+
+1. Provide the database URI.
+2. Provide the admin user.
+3. Provide the admin password.
 
 ```
 DATABASE_URL=postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1 ADMIN_USER=adminuser ADMIN_PSWD=veryverysecurepassword /opt/sunshine/venv/bin/flask --app now_lms setup
@@ -83,23 +92,20 @@ You will get a output like this:
 ## Create a run scritp:
 
 ```
-touch /opt/sunshine/run.py
+vi /opt/sunshine/run.py
 ```
 
 Use this template:
 
 ```
-from os import environ
-from loguru import logger
 from waitress import serve
 
 from now_lms import lms_app, init_app
 
-if init_app():
-    logger.info("Iniciando NOW Learning Management System")
-    serve(app=lms_app, port=int(PORT))
-else:
-    logger.error("No se pudo iniciar NOW Learning Management System.")
+lms_app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1"
+lms_app.config["SECRET_KEY"] = "asldakljdklandcksnckjsancvklnvncklasldnkljñndcASDFGHJK451561"
+with lms_app.app_context():
+    serve(app=lms_app,
 ```
 
 ## Install and Setup a Reverse Proxy:
