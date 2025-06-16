@@ -98,15 +98,31 @@ vi /opt/sunshine/run.py
 Use this template:
 
 ```
-from waitress import serve
+from os import environ
 
+environ["SQLALCHEMY_DATABASE_URI"] = "postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1"
+environ["SECRET_KEY"] = "asldakljdklandcksnckjsancvklnvncklasldnkljñndcASDFGHJK451561"
+
+from waitress import serve
 from now_lms import lms_app
 
-lms_app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1"
-lms_app.config["SECRET_KEY"] = "asldakljdklandcksnckjsancvklnvncklasldnkljñndcASDFGHJK451561"
 with lms_app.app_context():
     serve(app=lms_app, port=8080)
 ```
+
+The python interpreter in the virtualenv should run this scritp without errors:
+
+```
+/opt/sunshine/venv/bin/python /opt/sunshine/run.py 
+```
+
+In a separete shell you can check the app is running with:
+
+```
+curl 127.0.0.1:8080
+```
+
+This will return the HTML of the home page to your terminal.
 
 ## Install and Setup a Reverse Proxy:
 
