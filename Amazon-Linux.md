@@ -100,7 +100,7 @@ Use this template:
 ```
 from waitress import serve
 
-from now_lms import lms_app, init_app
+from now_lms import lms_app
 
 lms_app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1"
 lms_app.config["SECRET_KEY"] = "asldakljdklandcksnckjsancvklnvncklasldnkljñndcASDFGHJK451561"
