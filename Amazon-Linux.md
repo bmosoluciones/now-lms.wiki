@@ -1,4 +1,6 @@
-# Install Now LMS in a Python Virtual Enviroment
+# Install Now LMS in a Amazon Linux VPS on AWS
+
+## Install NOW LMS in a Virtual Enviroment
 
 ```
 sudo cd opt
@@ -37,7 +39,7 @@ else:
     logger.error("No se pudo iniciar NOW Learning Management System.")
 ```
 
-# Install and Setup a Reverse Proxy:
+## Install and Setup a Reverse Proxy:
 
 ```
 sudo dnf install -y nginx
