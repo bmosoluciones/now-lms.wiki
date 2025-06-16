@@ -1,5 +1,6 @@
 # Install Now LMS in a Python Virtual Enviroment
 
+```
 sudo cd opt
 mkdir sunshine
 cd shunshine
@@ -13,11 +14,34 @@ python -m pip install -e .
 cd now_lms/static/
 npm install
 cd /opt/sunshine
+```
+## Create a run scritp:
 
+```
+touch /opt/sunshine/run.py
+```
+
+Use this template:
+
+```
+from os import environ
+from loguru import logger
+from waitress import serve
+
+from now_lms import lms_app, init_app
+
+if init_app():
+    logger.info("Iniciando NOW Learning Management System")
+    serve(app=lms_app, port=int(PORT))
+else:
+    logger.error("No se pudo iniciar NOW Learning Management System.")
+```
 
 # Install and Setup a Reverse Proxy:
 
+```
 sudo dnf install -y nginx
 sudo systemctl enable --now nginx
+```
 
 Edit 
