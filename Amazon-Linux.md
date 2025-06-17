@@ -209,7 +209,6 @@ server {
 
 ```
 sudo nginx -t
-nginx: [warn] conflicting server name "_" on 0.0.0.0:80, ignored
 nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
 nginx: configuration file /etc/nginx/nginx.conf test is successful
 ```
