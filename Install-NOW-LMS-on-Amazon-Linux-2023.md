@@ -77,7 +77,10 @@ You can initialice your system database with this command:
 3. Provide the admin password.
 
 ```
-DATABASE_URL=postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1 ADMIN_USER=adminuser ADMIN_PSWD=veryverysecurepassword /opt/sunshine/venv/bin/flask --app now_lms setup
+export DATABASE_URL=postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1
+export ADMIN_USER=adminuser
+export ADMIN_PSWD=veryverysecurepassword
+/opt/sunshine/venv/bin/flask --app now_lms setup
 ```
 You will get a output like this:
 ```
