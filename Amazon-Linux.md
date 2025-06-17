@@ -1,5 +1,7 @@
 # Install Now LMS in a Amazon Linux VPS on AWS
 
+**Last Update:** 16/Jun/2025
+
 You can install NOW Learning Management System following this steps:
 
 ## Install NOW LMS in a Virtual Enviroment
@@ -174,3 +176,57 @@ Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:
 Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - CRITICAL - now_lms.config:162 : URL de conexión a la base de datos sobre escrita por variable de entorno.
 Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - INFO - now_lms.config:213 : Utilizando el motor de base de datos PostgreSQL.
 ```
+
+With this you can check out site in the 8080 port of your server, but you should not expose your WSGI server to the internet.
+
+## Setup a reverse proxy
+
+```
+sudo dnf install nginx
+sudo systemctl enable --now nginx
+```
+
+Setup NGINX with this template:
+
+```
+sudo vi /etc/nginx/conf.d/nowlearning.conf
+```
+```
+server {
+    listen 80;
+    server_name tu-dominio.com;  # o usa _ si no tienes dominio
+
+    location / {
+        proxy_pass http://localhost:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+```
+sudo nginx -t
+nginx: [warn] conflicting server name "_" on 0.0.0.0:80, ignored
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+```
+
+Restart the nginx service
+
+```
+sudo systemctl restart nginx
+```
+
+## Setup a SSL Certificate
+
+```
+sudo dnf install python3 python-devel augeas-devel gcc
+sudo python3.12 -m venv /opt/certbot/
+sudo ln -s /opt/certbot/bin/certbot /usr/bin/certbot
+sudo certbot --nginx
+```
+
+If everithing is fine you sould access NOW Learning Management System at https://youdomain.tds 
