@@ -1,25 +1,20 @@
 # Install Now LMS in a Amazon Linux VPS on AWS
 
-**Last Update:** 16/Jun/2025
+**Last Update:** 28/Jun/2025
 
 You can install NOW Learning Management System following this steps:
 
 ## Install NOW LMS in a Virtual Enviroment
 
 ```
+sudo dnf -y install pango
 sudo cd opt
 mkdir sunshine
 cd shunshine
 sudo dnf install -y python3.12 npm git
 python3.12 -m venv venv
 source venv/bin/activate
-git clone https://github.com/bmosoluciones/now-lms.git
-cd now-lms
-python -m pip install -e .
-# NPM Libs
-cd now_lms/static/
-npm install
-cd /opt/sunshine
+python -m pip install now-lms
 ```
 
 ## Setup a Postgresql Server
@@ -233,9 +228,3 @@ sudo certbot --nginx
 
 If everithing is fine you sould access NOW Learning Management System at https://youdomain.tds 
 
-# PDF certificates
-
-In order to generate PDF certificates install pango
-```
-sudo dnf -y install pango
-```
