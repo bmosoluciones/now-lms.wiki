@@ -232,3 +232,10 @@ sudo certbot --nginx
 ```
 
 If everithing is fine you sould access NOW Learning Management System at https://youdomain.tds 
+
+# PDF certificates
+
+In order to generate PDF certificates install pango
+```
+sudo dnf -y install pango
+```
