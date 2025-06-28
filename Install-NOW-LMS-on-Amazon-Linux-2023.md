@@ -60,7 +60,7 @@ host    all             lmsctl1         0.0.0.0/0            md5
 Restart the database service
 
 ```
-postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1
+sudo systemctl restart postgresql
 ```
 
 ### Setup the NOW - LMS Database
@@ -70,12 +70,14 @@ You can initialice your system database with this command:
 1. Provide the database URI.
 2. Provide the admin user.
 3. Provide the admin password.
+4. Provide the app package to flask
 
 ```
 export DATABASE_URL=postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1
 export ADMIN_USER=adminuser
 export ADMIN_PSWD=veryverysecurepassword
-/opt/sunshine/venv/bin/flask --app now_lms setup
+export FLASK_APP=now_lms
+/opt/sunshine/venv/bin/lmsctl db-init
 ```
 You will get a output like this:
 ```
@@ -175,7 +177,11 @@ Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:
 Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - INFO - now_lms.config:213 : Utilizando el motor de base de datos PostgreSQL.
 ```
 
-With this you can check out site in the 8080 port of your server, but you should not expose your WSGI server to the internet.
+With this you can check your site is running in the 8080 port of your server, but you should not expose your WSGI server to the internet.
+
+```
+curl 127.0.0.1:8080
+```
 
 ## Setup a reverse proxy
 
