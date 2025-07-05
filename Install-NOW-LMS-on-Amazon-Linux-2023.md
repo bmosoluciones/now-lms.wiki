@@ -12,7 +12,7 @@ sudo dnf -y install nginx pango postgresql17-server python3.12
 sudo mkdir /opt/nowlms
 cd /opt/nowlms
 sudo python3.12 -m venv venv
-sudo /opt/nowlms/venv/python -m pip install now-lms
+sudo /opt/nowlms/venv/bin/python -m pip install now-lms
 ```
 
 ## Setup a Postgresql Server
@@ -46,7 +46,7 @@ postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1
 ### Allow the user to connect to the database via TCP with username and password
 
 ```
-vi /var/lib/pgsql/data/pg_hba.conf 
+sudo vi /var/lib/pgsql/data/pg_hba.conf 
 ```
 
 Include this directive:
@@ -75,7 +75,7 @@ export DATABASE_URL=postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1
 export ADMIN_USER=adminuser
 export ADMIN_PSWD=veryverysecurepassword
 export FLASK_APP=now_lms
-/opt/nowlms/venv/bin/flask db-init
+sudo /opt/nowlms/venv/bin/flask db-init
 ```
 You will get an output like this:
 ```
@@ -86,8 +86,8 @@ You will get an output like this:
 ## Create a run scritp:
 
 ```
-touch /opt/nowlms/run.py
-vi /opt/sunshine/run.py
+sudo touch /opt/nowlms/run.py
+sudo vi /opt/nowlms/run.py
 ```
 
 Use this template:
@@ -128,7 +128,8 @@ Most of the docs online will recommend using Supervisor or another process manag
 with current Linux distributions, it's easy to set up an autostart script with systemd..
 
 ```
-vi /etc/systemd/system/nowlearning.service
+sudo touch /etc/systemd/system/nowlearning.service
+sudo vi /etc/systemd/system/nowlearning.service
 ```
 
 Use this service template:
