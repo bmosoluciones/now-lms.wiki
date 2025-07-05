@@ -1,29 +1,27 @@
-# Install Now LMS in a Amazon Linux VPS on AWS
+# Install Now LMS in an Amazon Linux VPS on AWS
 
-**Last Update:** 28/Jun/2025
+**Last Update:** 05/Jul/2025
 
-You can install NOW Learning Management System following this steps:
+You can install NOW Learning Management System following these steps:
 
-## Install NOW LMS in a Virtual Enviroment
+## Install NOW LMS in a Virtual Environment
 
 ```
-sudo dnf -y install pango
-sudo cd opt
-mkdir sunshine
-cd shunshine
-sudo dnf install -y python3.12 npm git
-python3.12 -m venv venv
-source venv/bin/activate
-python -m pip install now-lms
+sudo dnf update -y
+sudo dnf -y install nginx pango postgresql17-server python3.12
+sudo mkdir /opt/nowlms
+cd /opt/nowlms
+sudo python3.12 -m venv venv
+sudo /opt/nowlms/venv/python -m pip install now-lms
 ```
 
 ## Setup a Postgresql Server
 
-In this guide we will use postgresql as database, you can use mysql also.
+In this guide, we will use PostgreSQL as the database. You can use MySQL also.
 
-### Install, initialice and enable the Postgresql service.
+### Initialize and enable the PostgreSQL service.
+
 ```
-sudo dnf install -y postgresql17-server
 sudo /usr/bin/postgresql-setup --initdb
 sudo systemctl enable --now postgresql
 ```
@@ -39,13 +37,13 @@ sudo -u postgres psql -c "GRANT USAGE ON SCHEMA public TO lmsctl1;"
 sudo -u postgres psql -c "GRANT CREATE ON SCHEMA public TO lmsctl1;"
 ```
 
-Important your conection string will be:
+Important: your connection string will be:
 
 ```
 postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1
 ```
 
-### Allow the user to conect to the database via TCP with user and password
+### Allow the user to connect to the database via TCP with username and password
 
 ```
 vi /var/lib/pgsql/data/pg_hba.conf 
@@ -65,35 +63,30 @@ sudo systemctl restart postgresql
 
 ### Setup the NOW - LMS Database
 
-You can initialice your system database with this command:
+You can initialize your system database with this command:
 
 1. Provide the database URI.
 2. Provide the admin user.
 3. Provide the admin password.
-4. Provide the app package to flask
+4. Provide the app package to Flask.
 
 ```
 export DATABASE_URL=postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1
 export ADMIN_USER=adminuser
 export ADMIN_PSWD=veryverysecurepassword
 export FLASK_APP=now_lms
-/opt/sunshine/venv/bin/lmsctl db-init
+/opt/nowlms/venv/bin/flask db-init
 ```
-You will get a output like this:
+You will get an output like this:
 ```
-02:18:23:2323 - WARNING - now_lms.config:144 : Utilizando configuración predeterminada.
-02:18:23:2323 - INFO - now_lms.config:145 : La configuración predeterminada no se recomienda para uso en entornos reales.
-02:18:23:2323 - WARNING - now_lms.config:161 : Se detecto URL de conexion vía variable de entorno.
-02:18:23:2323 - CRITICAL - now_lms.config:162 : URL de conexión a la base de datos sobre escrita por variable de entorno.
-02:18:23:2323 - INFO - now_lms.config:213 : Utilizando el motor de base de datos PostgreSQL.
-02:18:23:2323 - INFO - now_lms:348 : Creando esquema de base de datos.
-02:18:24:2424 - INFO - now_lms.db.initial_data:630 : Creando usuario administrador.
+[...]
 02:18:24:2424 - INFO - now_lms:378 : NOW - LMS iniciado correctamente.
 ```
 
 ## Create a run scritp:
 
 ```
+touch /opt/nowlms/run.py
 vi /opt/sunshine/run.py
 ```
 
@@ -112,25 +105,27 @@ with lms_app.app_context():
     serve(app=lms_app, port=8080)
 ```
 
-The python interpreter in the virtualenv should run this scritp without errors:
+The Python interpreter in the virtual environment should run this script without errors:
 
 ```
-/opt/sunshine/venv/bin/python /opt/sunshine/run.py 
+/opt/nowlms/venv/bin/python /opt/nowlms/run.py 
 ```
 
-In a separete shell you can check the app is running with:
+In a separate shell, you can check if the app is running with:
 
 ```
 curl 127.0.0.1:8080
 ```
 
-This will return the HTML of the home page to your terminal, with "Ctrl + C" you can stop the WSGI server.
+This will return the HTML of the home page to your terminal.
+
+In the first terminal, you can stop the WSGI server with ```Ctrl + C```.
 
 
 ### Create a systemd service file.
 
-Most of the docs online will recomend using Supervisor or another process manager to auto star your WSGI server but
-with current linux distributions is easy to setup a autostart scritp with systemd.
+Most of the docs online will recommend using Supervisor or another process manager to auto-start your WSGI server, but
+with current Linux distributions, it's easy to set up an autostart script with systemd..
 
 ```
 vi /etc/systemd/system/nowlearning.service
@@ -146,8 +141,7 @@ After=network.target
 [Service]
 PrivateTmp=true
 Type=simple
-PIDFile=/var/run/openvpn/%i.pid
-ExecStart=/opt/sunshine/venv/bin/python /opt/sunshine/run.py
+ExecStart=/opt/nowlms/venv/bin/python /opt/nowlms/run.py
 
 [Install]
 WantedBy=multi-user.target
@@ -170,14 +164,11 @@ systemctl status nowlearning
              └─37730 /opt/sunshine/venv/bin/python /opt/sunshine/run.py
 
 Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal systemd[1]: Started nowlearning.service - Now Learning Management System.
-Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - WARNING - now_lms.config:144 : Utilizando configuración predeterminada.
-Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - INFO - now_lms.config:145 : La configuración predeterminada no se recomienda para uso en entornos reales.
-Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - WARNING - now_lms.config:161 : Se detecto URL de conexion vía variable de entorno.
-Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - CRITICAL - now_lms.config:162 : URL de conexión a la base de datos sobre escrita por variable de entorno.
+[...]
 Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - INFO - now_lms.config:213 : Utilizando el motor de base de datos PostgreSQL.
 ```
 
-With this you can check your site is running in the 8080 port of your server, but you should not expose your WSGI server to the internet.
+With this, you can check your site is running on port 8080 of your server, but you should not expose your WSGI server to the internet.
 
 ```
 curl 127.0.0.1:8080
@@ -186,7 +177,6 @@ curl 127.0.0.1:8080
 ## Setup a reverse proxy
 
 ```
-sudo dnf install nginx
 sudo systemctl enable --now nginx
 ```
 
@@ -233,4 +223,3 @@ sudo certbot --nginx
 ```
 
 If everithing is fine you sould access NOW Learning Management System at https://youdomain.tds 
-
