@@ -61,33 +61,13 @@ Restart the database service
 sudo systemctl restart postgresql
 ```
 
-### Setup the NOW - LMS Database
-
-You can initialize your system database with this command:
-
-1. Provide the database URI.
-2. Provide the admin user.
-3. Provide the admin password.
-4. Provide the app package to Flask.
-
-```
-export DATABASE_URL=postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1
-export ADMIN_USER=adminuser
-export ADMIN_PSWD=veryverysecurepassword
-export FLASK_APP=now_lms
-sudo /opt/nowlms/venv/bin/flask db-init
-```
-You will get an output like this:
-```
-[...]
-02:18:24:2424 - INFO - now_lms:378 : NOW - LMS iniciado correctamente.
-```
+### Setup the NOW 
 
 ## Create a run scritp:
 
 ```
-sudo touch /opt/nowlms/run.py
-sudo vi /opt/nowlms/run.py
+sudo touch /opt/nowlms/app.py
+sudo vi /opt/nowlms/app.py
 ```
 
 Use this template:
@@ -97,18 +77,25 @@ from os import environ
 
 environ["SQLALCHEMY_DATABASE_URI"] = "postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1"
 environ["SECRET_KEY"] = "asldakljdklandcksnckjsancvklnvncklasldnkljñndcASDFGHJK451561"
+environ["ADMIN_USER"] = ""
+environ["ADMIN_PWSD"] = ""
+environ["FLASK_APP"] = "now_lms"
 
 from waitress import serve
-from now_lms import lms_app
+from now_lms import lms_app, initial_setup
 
 with lms_app.app_context():
+    try:
+        initial_setup(with_examples=False, with_tests=False, flask_app=lms_app)
+    except:
+        pass   
     serve(app=lms_app, port=8080)
 ```
 
 The Python interpreter in the virtual environment should run this script without errors:
 
 ```
-/opt/nowlms/venv/bin/python /opt/nowlms/run.py 
+/opt/nowlms/venv/bin/python /opt/nowlms/app.py 
 ```
 
 In a separate shell, you can check if the app is running with:
@@ -142,7 +129,7 @@ After=network.target
 [Service]
 PrivateTmp=true
 Type=simple
-ExecStart=/opt/nowlms/venv/bin/python /opt/nowlms/run.py
+ExecStart=/opt/nowlms/venv/bin/python /opt/nowlms/app.py
 
 [Install]
 WantedBy=multi-user.target
