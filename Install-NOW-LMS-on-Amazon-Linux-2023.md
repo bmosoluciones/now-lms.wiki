@@ -1,6 +1,6 @@
 # Install Now LMS in an Amazon Linux VPS on AWS
 
-**Last Update:** 05/Jul/2025
+**Last Update:** 01/Nov/2025
 
 You can install NOW Learning Management System following these steps:
 
@@ -68,9 +68,6 @@ sudo systemctl restart postgresql
 ```
 sudo touch /opt/nowlms/app.py
 sudo vi /opt/nowlms/app.py
-sudo mkdir /opt/nowlms/data
-sudo mkdir /opt/nowlms/data/themes
-sudo mkdir /opt/nowlms/data/files 
 ```
 
 Use this template:
@@ -78,29 +75,27 @@ Use this template:
 ```
 from os import environ
 
-environ["NOW_LMS_DATA_DIR"] = "/opt/nowlms/data/files"
-environ["NOW_LMS_THEMES_DIR"] = "/opt/nowlms/data/themes"
 environ["DATABASE_URL"] = "postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1"
 environ["SECRET_KEY"] = "asldakljdklandcksnckjsancvklnvncklasldnkljñndcASDFGHJK451561"
 environ["ADMIN_USER"] = ""
-environ["ADMIN_PWSD"] = ""
+environ["ADMIN_PSWD"] = ""
 environ["FLASK_APP"] = "now_lms"
 
 from waitress import serve
-from now_lms import lms_app, initial_setup
+from now_lms import lms_app, init_app
 
 with lms_app.app_context():
     try:
-        initial_setup(with_examples=False, with_tests=False, flask_app=lms_app)
+        init_app(with_examples=False, flask_app=lms_app)
     except:
-        pass   
+        pass  
     serve(app=lms_app, port=8080)
 ```
 
 The Python interpreter in the virtual environment should run this script without errors (this will also populate your database):
 
 ```
-/opt/nowlms/venv/bin/python /opt/nowlms/app.py 
+sudo /opt/nowlms/venv/bin/python /opt/nowlms/app.py 
 ```
 
 In a separate shell, you can check if the app is running with:
