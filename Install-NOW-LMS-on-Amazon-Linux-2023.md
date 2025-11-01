@@ -61,13 +61,16 @@ Restart the database service
 sudo systemctl restart postgresql
 ```
 
-### Setup the NOW 
+## Setup the NOW - LMS Database
 
 ## Create a run scritp:
 
 ```
 sudo touch /opt/nowlms/app.py
 sudo vi /opt/nowlms/app.py
+sudo mkdir /opt/nowlms/data
+sudo mkdir /opt/nowlms/data/themes
+sudo mkdir /opt/nowlms/data/files 
 ```
 
 Use this template:
@@ -75,7 +78,9 @@ Use this template:
 ```
 from os import environ
 
-environ["SQLALCHEMY_DATABASE_URI"] = "postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1"
+environ["NOW_LMS_DATA_DIR"] = "/opt/nowlms/data/files"
+environ["NOW_LMS_THEMES_DIR"] = "/opt/nowlms/data/themes"
+environ["DATABASE_URL"] = "postgresql+pg8000://lmsctl1:lmsctl1@127.0.0.1:5432/lmsctl1"
 environ["SECRET_KEY"] = "asldakljdklandcksnckjsancvklnvncklasldnkljñndcASDFGHJK451561"
 environ["ADMIN_USER"] = ""
 environ["ADMIN_PWSD"] = ""
@@ -92,7 +97,7 @@ with lms_app.app_context():
     serve(app=lms_app, port=8080)
 ```
 
-The Python interpreter in the virtual environment should run this script without errors:
+The Python interpreter in the virtual environment should run this script without errors (this will also populate your database):
 
 ```
 /opt/nowlms/venv/bin/python /opt/nowlms/app.py 
@@ -138,9 +143,9 @@ WantedBy=multi-user.target
 Reload systemd with
 
 ```
-systemctl daemon-reload
-systemctl enable --now nowlearning
-systemctl status nowlearning
+sudo systemctl daemon-reload
+sudo systemctl enable --now nowlearning
+sudo systemctl status nowlearning
 ● nowlearning.service - Now Learning Management System
      Loaded: loaded (/etc/systemd/system/nowlearning.service; enabled; preset: disabled)
      Active: active (running) since Mon 2025-06-16 02:49:08 UTC; 8s ago
@@ -150,10 +155,7 @@ systemctl status nowlearning
         CPU: 709ms
      CGroup: /system.slice/nowlearning.service
              └─37730 /opt/sunshine/venv/bin/python /opt/sunshine/run.py
-
-Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal systemd[1]: Started nowlearning.service - Now Learning Management System.
 [...]
-Jun 16 02:49:08 ip-172-31-7-141.us-east-2.compute.internal python[37730]: 02:49:08:0808 - INFO - now_lms.config:213 : Utilizando el motor de base de datos PostgreSQL.
 ```
 
 With this, you can check your site is running on port 8080 of your server, but you should not expose your WSGI server to the internet.
@@ -173,6 +175,9 @@ Setup NGINX with this template:
 ```
 sudo vi /etc/nginx/conf.d/nowlearning.conf
 ```
+
+Use this template:
+
 ```
 server {
     listen 80;
@@ -188,6 +193,7 @@ server {
     }
 }
 ```
+Check NGINX configuration and reload the service
 
 ```
 sudo nginx -t
@@ -206,6 +212,8 @@ sudo systemctl restart nginx
 ```
 sudo dnf install python3 python-devel augeas-devel gcc
 sudo python3.12 -m venv /opt/certbot/
+sudo /opt/certbot/bin/pip install --upgrade pip
+sudo /opt/certbot/bin/pip install certbot certbot-nginx
 sudo ln -s /opt/certbot/bin/certbot /usr/bin/certbot
 sudo certbot --nginx
 ```
